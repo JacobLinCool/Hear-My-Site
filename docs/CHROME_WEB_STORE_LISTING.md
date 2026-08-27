@@ -7,15 +7,15 @@ This document contains the exact values to enter for Hear My Browser. The listin
 ### Item summary
 
 ```text
-Transcribe live tab audio with Gemini or OpenAI and expose it to browser agents through WebMCP.
+Transcribe live tab audio with Gemini or OpenAI for agents such as Codex through WebMCP.
 ```
 
 ### Description
 
 ```text
-Turn live audio in the current Chrome tab into private, incremental transcript context for WebMCP-aware browser agents.
+Turn live audio in the current Chrome tab into private, incremental transcript context for agents such as Codex through WebMCP.
 
-Hear My Browser lets you listen to a video, lesson, webinar, or browser meeting, transcribe it with your own Gemini or OpenAI API key, and make the live transcript available to a compatible browser agent.
+Hear My Browser lets you listen to a video, lesson, webinar, or browser meeting, transcribe it with your own Gemini or OpenAI API key, and make the live transcript available to Codex or another WebMCP-capable agent.
 
 HOW IT WORKS
 
@@ -23,7 +23,7 @@ HOW IT WORKS
 2. Click the Hear My Browser toolbar icon.
 3. Choose Gemini or OpenAI and add your own provider API key.
 4. Select Save & start to begin capturing the current tab.
-5. Read the transcript in the popup or let a WebMCP-aware agent retrieve new transcript segments.
+5. Read the transcript in the popup or let Codex or another WebMCP-capable agent retrieve new transcript segments.
 6. Select Stop to release capture immediately.
 
 THREE WEBMCP TOOLS
@@ -79,7 +79,7 @@ Once the repository is public, use its repository root as the homepage and its i
 ### Single purpose description
 
 ```text
-Hear My Browser captures audio only from the tab the user explicitly starts, transcribes it through the user's selected Gemini or OpenAI provider, and exposes the resulting live transcript to WebMCP-aware browser agents on that same tab.
+Hear My Browser captures audio only from the tab the user explicitly starts, transcribes it through the user's selected Gemini or OpenAI provider, and exposes the resulting live transcript to Codex and other WebMCP-capable agents on that same tab.
 ```
 
 ### Permission justifications
@@ -105,7 +105,7 @@ Runs the user-initiated tab-audio stream and live transcription session after th
 **Host access (`https://*/*`, `http://localhost/*`, and `http://127.0.0.1/*`)**
 
 ```text
-Registers the extension's three WebMCP transcription tools on supported HTTPS pages and local development pages so a browser agent can start, read, and stop the transcription session belonging to that tab. The content scripts only bridge those validated commands to the extension; they do not inspect page content, read form values, monitor user activity, or send page data elsewhere.
+Registers the extension's three WebMCP transcription tools on supported HTTPS pages and local development pages so Codex or another WebMCP-capable agent can start, read, and stop the transcription session belonging to that tab. The content scripts only bridge those validated commands to the extension; they do not inspect page content, read form values, monitor user activity, or send page data elsewhere.
 ```
 
 ### Remote code
@@ -153,7 +153,7 @@ Prerequisites: Chrome 150 or later with chrome://flags/#enable-webmcp-testing en
 2. Open settings, choose Gemini or OpenAI, enter the tester's provider API key, and select Save & start.
 3. Confirm that the popup shows a LIVE state and that transcript text appears while the tab plays audio.
 4. On a WebMCP-capable page, confirm that start_browser_transcription, get_browser_transcript, and stop_browser_transcription are registered.
-5. Call get_browser_transcript and confirm that it returns incremental segments and a cursor.
+5. From Codex or another WebMCP-capable agent, call get_browser_transcript and confirm that it returns incremental segments and a cursor.
 6. Select Stop and confirm that capture ends and the LIVE badge disappears.
 
 The extension does not include or provide a shared API key. The key entered by the tester is stored only in that Chrome profile and can be removed with Forget key.

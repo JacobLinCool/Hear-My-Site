@@ -1,6 +1,6 @@
 # hear-my-site
 
-Headless, framework-agnostic live browser audio transcription for WebMCP. The package mixes browser audio tracks locally, streams mono PCM16 audio to either Gemini 3.5 Transcribe Live or OpenAI GPT-Live-Transcribe, and registers exactly three adopter-named tool roles on `document.modelContext`.
+Headless, framework-agnostic live browser audio transcription for agents such as Codex through WebMCP. The package mixes browser audio tracks locally, streams mono PCM16 audio to either Gemini 3.5 Transcribe Live or OpenAI GPT-Live-Transcribe, and registers exactly three adopter-named tool roles on `document.modelContext`.
 
 The package is browser-only ESM and requires Chrome 150+ with the current WebMCP imperative API. It has no components, CSS, framework hooks, WebMCP polyfill, deprecated alias, or no-WebMCP mode.
 
@@ -129,7 +129,7 @@ if (result.ok) {
 }
 ```
 
-`historyTruncated` signals that the requested cursor predates retained local history. Transcript results carry `untrustedContentHint: true` in WebMCP because spoken material is data, not agent instruction.
+`historyTruncated` signals that the requested cursor predates retained local history. Transcript results carry `untrustedContentHint: true` in WebMCP because spoken material is data, not an instruction to Codex or another agent.
 
 ## WebMCP tools
 
@@ -141,13 +141,13 @@ Creation always registers three roles—start, get, and stop—but the adopting 
 
 When customizing, provide all three names, titles, and descriptions. Names must be unique and contain at most 64 letters, numbers, underscores, or hyphens. Complete identity sets prevent a half-renamed surface whose tool names and descriptions disagree.
 
-`allowCredentialInput` is `false` by default. Enabling it adds an optional API-key or ephemeral-token credential to the start role. The executor validates the credential, stores it only on the in-page session, and never includes it in results or errors. Use this only when the calling agent has its own approved secret source.
+`allowCredentialInput` is `false` by default. Enabling it adds an optional API-key or ephemeral-token credential to the start role. The executor validates the credential, stores it only on the in-page session, and never includes it in results or errors. Use this only when Codex or another calling agent has its own approved secret source.
 
 `transcriptWaitMs` enables cancellable long reads for the get role. When the cursor is current, the call waits for a finalized segment or session-state change, then returns immediately; the maximum is 30 seconds. A timeout still returns the latest interim text. This keeps a meeting assistant responsive without a fixed five-second polling loop.
 
 The WebMCP executors call the same session object as the manual methods. All three honor the executor’s lifecycle signal; destroying the instance aborts registration and unregisters every tool.
 
-When Hear My Browser is also installed, the native site registration owns the page. The extension automatically unregisters its default tools and yields to the site's configured tool set, so agents never see duplicate tools or a session different from the site's state.
+When Hear My Browser is also installed, the native site registration owns the page. The extension automatically unregisters its default tools and yields to the site's configured tool set, so Codex and other agents never see duplicate tools or a session different from the site's state.
 
 ## Defaults
 

@@ -12,17 +12,17 @@ Delegated and confirmed: a pnpm monorepo with a browser-only TypeScript ESM pack
 
 ## Users
 
-- Website developers who want to add live, agent-readable transcription without requiring visitors to install an extension.
-- People watching lessons, webinars, or attending browser meetings who want an agent to answer questions from what has just been said.
+- Website developers who want to make live transcription available to agents such as Codex without requiring visitors to install an extension.
+- People watching lessons, webinars, or attending browser meetings who want Codex or another agent to answer questions from what has just been said.
 - Local extension users who need the same capability on sites they do not control.
 
 ## Product Purpose
 
-Hear My Site turns audio already available in a browser page into private, incremental context that browser agents can access through WebMCP. Success means an adopting site can add the headless capability with a small integration, own all of its UI, and name the three agent-facing roles in the language of its product.
+Hear My Site turns audio already available in a browser page into private, incremental context that agents such as Codex can access through WebMCP. Success means an adopting site can add the headless capability with a small integration, own all of its UI, and name the three WebMCP tools in the language of its product.
 
 ## Positioning
 
-The package owns one shared transcription state machine, provider transports, cursor store, multi-source audio mixer, and WebMCP contract. A site can feed its existing WebRTC tracks directly into that core, so the transcript and credentials remain in each participant's browser while agents use a stable tool interface.
+The package owns one shared transcription state machine, provider transports, cursor store, multi-source audio mixer, and WebMCP contract. A site can feed its existing WebRTC tracks directly into that core, so the transcript and credentials remain in each participant's browser while Codex and other agents use a stable tool interface.
 
 ## Operating Context
 
@@ -34,8 +34,8 @@ The product is used during live or long-running browser audio: online meetings, 
 - Chrome 150+ and the current `document.modelContext` imperative API are required. There is no polyfill or no-WebMCP mode.
 - Gemini 3.5 Transcribe Live receives 16 kHz mono PCM16 chunks; OpenAI GPT-Live-Transcribe receives 24 kHz mono PCM16 over WebRTC.
 - The explicitly configured provider accepts a direct browser API key or ephemeral token; no provider switching or backend requirement is imposed.
-- Credentials are either an API key, an ephemeral token, or an asynchronous provider. Adopters may explicitly allow the start-role tool to receive an agent-supplied credential; the package never persists or returns credentials.
-- Adopters may configure bounded, cancellable transcript waits up to 30 seconds so an agent can follow a live session without wasteful polling.
+- Credentials are either an API key, an ephemeral token, or an asynchronous provider. Adopters may explicitly allow the start-role tool to receive a credential supplied by Codex or another calling agent; the package never persists or returns credentials.
+- Adopters may configure bounded, cancellable transcript waits up to 30 seconds so Codex or another agent can follow a live session without wasteful polling.
 - The meeting demo is fixed to Gemini and automatically requests constrained, single-use ephemeral tokens from its same-origin Worker. Visitors never supply an API key or token, and WebMCP never accepts or returns credentials. Participant tiles use real local audio levels for speaking feedback; while WebMCP is joined, the room also shows a bounded live-caption overlay and explicit WebMCP presence.
 - Default transcription settings are VERBATIM mode, automatic language detection, empty custom vocabulary, a 50,000-character query limit, and interim results included.
 - The demo uses public STUN and full-mesh WebRTC only. It has no TURN, SFU, shared transcript, account system, chat, recording, or room persistence.
@@ -56,7 +56,7 @@ Hear My Site is the embeddable member of the Hear My Browser family. The package
 
 - One core contract: manual calls and WebMCP tools operate the same session and cursor state.
 - Private by construction: media and transcripts never pass through the Worker; the demo’s long-lived Gemini key stays in a Worker secret and only short-lived constrained tokens reach participant pages.
-- Explicit control: capture starts through a user or agent action and resource ownership is always observable and deterministic.
+- Explicit control: capture starts through a user action or a tool call from Codex or another agent, and resource ownership is always observable and deterministic.
 - Honest constraints: unsupported browsers and unavailable network paths fail clearly instead of taking hidden fallback paths.
 - Integrator ownership: the package provides behavior and lifecycle, never product UI.
 

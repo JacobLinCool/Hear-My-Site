@@ -1,6 +1,6 @@
 # Hear My Site + Hear My Browser
 
-This repository turns live browser audio into incremental context for browser agents. One shared TypeScript core powers two integrations:
+This repository turns live browser audio into incremental context for agents such as Codex. One shared TypeScript core powers two integrations:
 
 - **`hear-my-site`** — a public, headless browser package for sites that already own the audio and UI.
 - **Hear My Browser** — a WXT Chrome extension that adapts tab capture to that same core.
@@ -12,7 +12,7 @@ Every surface exposes exactly three WebMCP roles through `document.modelContext`
 - `get_browser_transcript`
 - `stop_browser_transcription`
 
-An adopting site may replace all three names, titles, and descriptions. If a site embeds `hear-my-site` while Hear My Browser is installed, the native site owns its configured tool set and the extension yields its registration. The page UI, manual API, and agent therefore continue to operate one session.
+An adopting site may replace all three names, titles, and descriptions. If a site embeds `hear-my-site` while Hear My Browser is installed, the native site owns its configured tool set and the extension yields its registration. The page UI, manual API, and agents such as Codex therefore continue to operate one session.
 
 The shared core supports Gemini 3.5 Transcribe Live and OpenAI GPT-Live-Transcribe. It sends each provider its required PCM format and transport while manual API calls, UI actions, and WebMCP executors all operate the same session, state machine, retained transcript, and cursor store.
 
@@ -39,6 +39,12 @@ pnpm test:e2e
 
 No command in the verification flow publishes the package or deploys the site.
 
+## Continuous integration and releases
+
+GitHub Actions runs the full verification suite and browser E2E tests for every pull request and every push to `main`. Workflow dependencies are pinned to reviewed commits, normal CI has read-only repository access, and the release job is the only job allowed to request an npm OIDC identity.
+
+Publishing is driven by a non-prerelease GitHub Release. Update `packages/hear-my-site/package.json`, merge the verified change to `main`, and publish a release whose tag is exactly `v<version>`. The release workflow rejects tags that do not match the package version or point outside `main`, rebuilds and verifies the package, and then publishes through npm trusted publishing. It uses no long-lived npm token; npm creates provenance automatically for the public package and repository.
+
 ## Embed Hear My Site
 
 ```ts
@@ -58,7 +64,7 @@ const hear = await createHearMySite({
 hear.addAudioSource(existingMeetingStream);
 ```
 
-The adopting site owns its controls and visual design. It can call `hear.start()`, `hear.getTranscript()`, and `hear.stop()` directly while an agent uses the matching WebMCP tools. Direct Gemini and OpenAI browser API keys are supported, credentials stay in page memory, and sites may alternatively pass ephemeral tokens or an async credential provider.
+The adopting site owns its controls and visual design. It can call `hear.start()`, `hear.getTranscript()`, and `hear.stop()` directly while Codex or another WebMCP-capable agent uses the matching tools. Direct Gemini and OpenAI browser API keys are supported, credentials stay in page memory, and sites may alternatively pass ephemeral tokens or an async credential provider.
 
 See [the package guide](./packages/hear-my-site/README.md) for the complete API and ownership contract.
 
@@ -95,11 +101,11 @@ Then:
 4. Open an HTTPS page containing audio and click the Hear My Browser toolbar icon.
 5. Select Gemini or OpenAI, enter that provider's API key, and choose **Save & start**.
 
-Chrome requires the toolbar action as a real user gesture before `tabCapture` can begin. Until that happens, an agent’s start call returns a specific capture/gesture error. The popup can close after starting; the offscreen document keeps the shared transcription session alive.
+Chrome requires the toolbar action as a real user gesture before `tabCapture` can begin. Until that happens, a start call from Codex or another agent returns a specific capture/gesture error. The popup can close after starting; the offscreen document keeps the shared transcription session alive.
 
-## Agent usage
+## Use with Codex and other agents
 
-Ask a WebMCP-aware browser agent to discover the current page tools, then give it a monitoring instruction such as:
+Ask Codex or another WebMCP-capable agent to discover the current page tools, then give it a monitoring instruction such as:
 
 > Join this meeting as my assistant, keep following it with the returned cursor, and leave only when I end the meeting.
 

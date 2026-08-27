@@ -13,7 +13,7 @@ The package has no analytics, advertising, telemetry, remote logging, developer 
 
 ## Meeting demo
 
-The demo does not ask visitors for provider credentials. Its long-lived Gemini API key is stored as a Cloudflare Worker secret and sent only to Gemini’s official token-provisioning endpoint. When the local agent joins or rotates its connection, the same-origin Worker returns a single-use ephemeral token that is limited to `gemini-3.5-transcribe-live`, text output, a one-minute session-start window, and a twelve-minute lifetime. The response is not cacheable; the token stays in page memory and is never accepted or returned by WebMCP tools, stored by the browser, or logged by the application.
+The demo does not ask visitors for provider credentials. Its long-lived Gemini API key is stored as a Cloudflare Worker secret and sent only to Gemini’s official token-provisioning endpoint. When Codex or another agent invokes `join_meeting`, or when that connection rotates, the same-origin Worker returns a single-use ephemeral token that is limited to `gemini-3.5-transcribe-live`, text output, a one-minute session-start window, and a twelve-minute lifetime. The response is not cacheable; the token stays in page memory and is never accepted or returned by WebMCP tools, stored by the browser, or logged by the application.
 
 The token endpoint requires a same-origin POST and applies a per-client rate limit using the transient Cloudflare connecting IP. The application does not persist that address. Cloudflare may process request metadata under its own service terms.
 
