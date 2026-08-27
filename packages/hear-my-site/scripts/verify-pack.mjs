@@ -25,10 +25,10 @@ try {
     '--pack-destination',
     fixture,
   ], { cwd: stagedPackage });
-  const packed = JSON.parse(stdout);
-  const filename = packed[0]?.filename;
+  const [packed] = Object.values(JSON.parse(stdout));
+  const filename = packed?.filename;
   if (typeof filename !== 'string') throw new Error('npm pack did not return a tarball name.');
-  const files = packed[0]?.files;
+  const files = packed?.files;
   if (!Array.isArray(files)) throw new Error('npm pack did not return a file manifest.');
   const shadowNote = files.find(({ path }) => path.endsWith('.shadow.md'));
   if (shadowNote) {
