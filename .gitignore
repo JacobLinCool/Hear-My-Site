@@ -78,6 +78,9 @@ web_modules/
 .env.test.local
 .env.production.local
 .env.local
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache
@@ -134,3 +137,25 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# Codex production guidance (never commit)
+*.shadow.md
+
+# WXT build artifacts
+.output/
+.wxt/
+output/
+apps/extension/public/audio-worklet.js
+
+# Impeccable review artifacts
+.impeccable/review/
+.impeccable/questions/
+apps/meeting-demo/wrangler.log
+
+# Local browser and Worker artifacts
+.playwright-cli/
+.pnpm-store/
+**/.wrangler/
+**/test-results/
+**/playwright-report/
+.DS_Store

@@ -1,0 +1,44 @@
+{
+  "title": "Choose the meeting room composition",
+  "question": "All three keep the Hear My Browser identity and the same functionality. Choose which balance of video and transcript should lead the demo.",
+  "options": [
+    {
+      "id": "signal-desk",
+      "label": "Signal Desk",
+      "kicker": "THE ROLL",
+      "lineage": "Hear My Browser live-signal console",
+      "thesis": "The meeting stays dominant while a dedicated rail keeps transcription continuously ready.",
+      "palette": ["#12100f", "#211d1a", "#f4eee8", "#f2a66f", "#9ed5b3"],
+      "materials": ["matte dark panels", "warm signal light", "soft offset depth"],
+      "viewport": "A two-thirds video grid and one-third transcript rail share the viewport, with meeting controls below the stage.",
+      "risk": "The rail reduces the width available to five-person video on smaller laptops.",
+      "comp": ".impeccable/mocks/decision/signal-desk.png"
+    },
+    {
+      "id": "horizon-bands",
+      "label": "Horizon Bands",
+      "lineage": "Hear My Browser expanded into a room-wide live cue",
+      "thesis": "Video owns the stage and the transcript becomes one calm, full-width band beneath it.",
+      "palette": ["#12100f", "#1a1715", "#f4eee8", "#f2a66f", "#9ed5b3"],
+      "materials": ["matte stage", "warm horizon lift", "continuous transcript plane"],
+      "viewport": "A wide 2×2 video stage sits above a full-width live transcript band and a compact control dock.",
+      "risk": "The transcript shows fewer lines before scrolling than a dedicated reading rail.",
+      "comp": ".impeccable/mocks/decision/horizon-bands.png"
+    },
+    {
+      "id": "transcript-canvas",
+      "label": "Transcript Canvas",
+      "lineage": "Hear My Browser as a shared lesson and meeting reader",
+      "thesis": "A compact participant filmstrip gives most of the screen to readable, agent-ready speech.",
+      "palette": ["#12100f", "#1a1715", "#f4eee8", "#f2a66f", "#9ed5b3"],
+      "materials": ["matte reading plane", "warm linework", "quiet video filmstrip"],
+      "viewport": "Four video thumbnails form a top filmstrip over a large transcript canvas and narrow settings strip.",
+      "risk": "It is strongest for lessons and reviews but makes the live meeting feel less primary.",
+      "comp": ".impeccable/mocks/decision/transcript-canvas.png"
+    }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "buildPath": { "value": "comp", "toggle": true },
+  "canon": false,
+  "steer": true
+}

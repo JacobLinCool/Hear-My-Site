@@ -1,0 +1,29 @@
+{
+  "name": "@hear-my-site/extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Hear My Browser Chrome extension adapter for hear-my-site.",
+  "scripts": {
+    "dev": "wxt",
+    "prebuild": "pnpm --filter hear-my-site build && node scripts/sync-worklet.mjs",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "prepare": "wxt prepare",
+    "typecheck": "wxt prepare && tsc --noEmit",
+    "pretest": "pnpm --filter hear-my-site build",
+    "test": "vitest run",
+    "verify:bundle": "node scripts/verify-bundle.mjs",
+    "check": "pnpm typecheck && pnpm test && pnpm build && pnpm verify:bundle"
+  },
+  "dependencies": {
+    "hear-my-site": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/chrome": "0.2.7",
+    "typescript": "7.0.2",
+    "vitest": "4.1.11",
+    "webmcp-types": "0.1.5",
+    "wxt": "0.21.4"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "extends": "./.wxt/tsconfig.json",
+  "compilerOptions": {
+    "exactOptionalPropertyTypes": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noUncheckedIndexedAccess": true,
+    "useUnknownInCatchVariables": true,
+    "types": ["chrome", "webmcp-types"],
+    "paths": {
+      "hear-my-site": ["../../packages/hear-my-site/src/index.ts"],
+      "hear-my-site/adapter": ["../../packages/hear-my-site/src/adapter.ts"]
+    }
+  },
+  "include": [
+    "entrypoints/**/*.ts",
+    ".wxt/**/*.d.ts",
+    "src/**/*.ts",
+    "tests/**/*.ts",
+    "wxt.config.ts"
+  ]
+}

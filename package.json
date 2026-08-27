@@ -1,0 +1,25 @@
+{
+  "name": "hear-my-browser-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Headless and extension-based live browser audio transcription exposed through WebMCP.",
+  "license": "MIT",
+  "packageManager": "pnpm@11.24.0",
+  "scripts": {
+    "dev:extension": "pnpm --filter @hear-my-site/extension dev",
+    "dev:demo": "pnpm --filter @hear-my-site/meeting-demo dev",
+    "build": "pnpm -r --if-present build",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "test:e2e": "pnpm --filter @hear-my-site/meeting-demo test:e2e",
+    "verify:extension": "pnpm --filter @hear-my-site/extension verify:bundle",
+    "pack:verify": "pnpm --filter hear-my-site pack:verify",
+    "deploy:dry-run": "pnpm --filter @hear-my-site/meeting-demo deploy:dry-run",
+    "check": "pnpm typecheck && pnpm test && pnpm build && pnpm verify:extension && pnpm pack:verify && pnpm deploy:dry-run"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vitest": "4.1.11"
+  }
+}

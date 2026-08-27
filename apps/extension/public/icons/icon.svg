@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="background" x1="18" y1="12" x2="112" y2="122" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2B211C"/>
+      <stop offset="1" stop-color="#14110F"/>
+    </linearGradient>
+    <linearGradient id="wave" x1="38" y1="32" x2="91" y2="98" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD0A5"/>
+      <stop offset="0.52" stop-color="#F2A66F"/>
+      <stop offset="1" stop-color="#E7785C"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feFlood flood-color="#F2A66F" flood-opacity=".26"/>
+      <feComposite in2="blur" operator="in"/>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="34" fill="url(#background)"/>
+  <rect x="5" y="5" width="118" height="118" rx="33" fill="none" stroke="#FFD0A5" stroke-opacity=".16" stroke-width="2"/>
+  <g fill="url(#wave)" filter="url(#glow)">
+    <rect x="31" y="50" width="11" height="28" rx="5.5"/>
+    <rect x="48" y="34" width="11" height="60" rx="5.5"/>
+    <rect x="65" y="43" width="11" height="42" rx="5.5"/>
+    <rect x="82" y="53" width="11" height="22" rx="5.5"/>
+  </g>
+  <circle cx="99" cy="31" r="7" fill="#9ED5B3"/>
+  <circle cx="99" cy="31" r="12" fill="none" stroke="#9ED5B3" stroke-opacity=".15" stroke-width="3"/>
+</svg>

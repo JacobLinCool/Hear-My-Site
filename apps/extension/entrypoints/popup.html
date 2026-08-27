@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#12100f" />
+    <title>Hear My Browser</title>
+    <link rel="stylesheet" href="./popup/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="brand-wave brand-wave--one"></span>
+          <span class="brand-wave brand-wave--two"></span>
+          <span class="brand-wave brand-wave--three"></span>
+        </div>
+        <div class="brand-copy">
+          <h1>Hear My Browser</h1>
+          <p>Live tab audio, ready for your agent.</p>
+        </div>
+        <button class="icon-button" id="settings-toggle" type="button" aria-label="Open settings" aria-controls="settings-panel" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.86 2.86-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21H9.55v-.1A1.7 1.7 0 0 0 8.5 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.86-2.86.06-.06A1.7 1.7 0 0 0 4.1 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H2V9.55h.4A1.7 1.7 0 0 0 4.1 8.5a1.7 1.7 0 0 0-.34-1.88l-.06-.06L6.56 3.7l.06.06A1.7 1.7 0 0 0 8.5 4.1a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V2h4.05v.4A1.7 1.7 0 0 0 15 4.1a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.86 2.86-.06.06A1.7 1.7 0 0 0 19.4 8.5c.14.42.35.78.65 1.05.3.26.68.4 1.1.4H22V14h-.85a1.7 1.7 0 0 0-1.75 1Z"/></svg>
+        </button>
+      </header>
+
+      <section class="settings-panel" id="settings-panel" hidden>
+        <form id="settings-form">
+          <div class="section-heading">
+            <div>
+              <h2 id="provider-title">Gemini Live</h2>
+            </div>
+            <span class="model-pill" id="model-pill">3.5 Transcribe Live</span>
+          </div>
+
+          <label class="field-label" for="provider">Transcription service</label>
+          <select id="provider" name="provider">
+            <option value="gemini">Gemini 3.5 Transcribe Live</option>
+            <option value="openai">OpenAI GPT-Live-Transcribe</option>
+          </select>
+
+          <label class="field-label" id="credential-label" for="api-key">Gemini API key</label>
+          <div class="secret-field">
+            <input id="api-key" name="apiKey" type="password" autocomplete="off" spellcheck="false" maxlength="200" placeholder="Paste a key or keep the saved one" />
+            <button id="reveal-key" class="field-action" type="button">Show</button>
+          </div>
+          <p class="field-help" id="credential-help">Stored only in this browser profile. It is never bundled with the extension.</p>
+
+          <div class="field-grid">
+            <div>
+              <label class="field-label" for="language-code">Language hint</label>
+              <input id="language-code" name="languageCode" type="text" maxlength="35" placeholder="Auto detect" spellcheck="false" />
+            </div>
+            <div>
+              <label class="field-label" for="mode">Transcript style</label>
+              <select id="mode" name="mode">
+                <option value="SMART">Smart</option>
+                <option value="VERBATIM">Verbatim</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="field-label" for="vocabulary">Vocabulary bias</label>
+          <textarea id="vocabulary" name="vocabulary" rows="3" maxlength="10000" placeholder="WebMCP, TypeScript, product names…"></textarea>
+          <p class="field-help">Separate names and technical terms with commas or new lines.</p>
+
+          <div class="settings-actions">
+            <button class="text-button text-button--danger" id="clear-key" type="button">Forget key</button>
+            <button class="primary-button primary-button--compact" id="settings-save" type="submit">Save &amp; start</button>
+          </div>
+        </form>
+      </section>
+
+      <main class="main-content">
+        <section class="session-card" aria-labelledby="session-title">
+          <div class="session-topline">
+            <div class="live-state" id="live-state" data-status="idle">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="status-label">Ready</span>
+            </div>
+            <span class="session-time" id="session-time">00:00</span>
+          </div>
+          <h2 id="session-title">Listen to this tab</h2>
+          <p class="tab-title" id="tab-title">Open a video, lesson, or meeting, then start listening.</p>
+
+          <div class="level-visualizer" id="level-visualizer" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+
+          <div class="session-actions">
+            <button class="primary-button" id="start-button" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg>
+              Start listening
+            </button>
+            <button class="stop-button" id="stop-button" type="button" disabled>
+              <span aria-hidden="true"></span>
+              Stop
+            </button>
+          </div>
+          <p class="error-message" id="error-message" role="alert" hidden></p>
+        </section>
+
+        <section class="transcript-section" aria-labelledby="transcript-title">
+          <div class="section-heading section-heading--transcript">
+            <div>
+              <h2 id="transcript-title">Live transcript</h2>
+            </div>
+            <button class="icon-button icon-button--small" id="copy-button" type="button" aria-label="Copy transcript" title="Copy transcript">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/></svg>
+            </button>
+          </div>
+
+          <div class="transcript" id="transcript">
+            <div class="empty-state" id="empty-state">
+              <div class="empty-orbit" aria-hidden="true"><span></span></div>
+              <h3>Your agent is standing by</h3>
+              <p>New speech will appear here. Agents can request only the latest segments with a cursor.</p>
+            </div>
+            <div id="segments"></div>
+            <p class="interim" id="interim" dir="auto" hidden></p>
+          </div>
+          <p class="sr-only" id="transcript-announcer" role="status" aria-live="polite" aria-atomic="true"></p>
+        </section>
+
+        <section class="tools-card" aria-labelledby="tools-title">
+          <div class="tools-header">
+            <div>
+              <h2 id="tools-title">Three tools, one live context</h2>
+            </div>
+            <span class="protocol-badge">document.modelContext</span>
+          </div>
+          <div class="tool-list">
+            <div class="tool-row"><code>start_browser_transcription</code></div>
+            <div class="tool-row"><code>get_browser_transcript</code></div>
+            <div class="tool-row"><code>stop_browser_transcription</code></div>
+          </div>
+          <p class="privacy-note" id="privacy-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.8 3.2 8.1 7.5 9.5 4.3-1.4 7.5-4.7 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg><span id="privacy-note-copy">Audio streams directly from this extension to Gemini. Stop releases capture immediately.</span></p>
+        </section>
+      </main>
+
+      <div class="toast" id="toast" role="status" hidden></div>
+    </div>
+    <script type="module" src="./popup/main.ts"></script>
+  </body>
+</html>

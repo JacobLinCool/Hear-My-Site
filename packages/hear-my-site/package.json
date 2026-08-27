@@ -1,0 +1,34 @@
+{
+  "name": "hear-my-site",
+  "version": "0.0.0",
+  "description": "Headless live browser audio transcription exposed through WebMCP.",
+  "type": "module",
+  "sideEffects": false,
+  "license": "MIT",
+  "files": ["dist", "README.md", "LICENSE"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./adapter": {
+      "types": "./dist/adapter.d.ts",
+      "import": "./dist/adapter.js"
+    },
+    "./audio-worklet.js": "./dist/audio-worklet.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsup && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "pack:verify": "pnpm build && npm pack --dry-run && node scripts/verify-pack.mjs"
+  },
+  "devDependencies": {
+    "tsup": "8.5.1",
+    "typescript": "7.0.2",
+    "vitest": "4.1.11"
+  },
+  "keywords": ["webmcp", "transcription", "gemini", "openai", "browser", "audio"]
+}
