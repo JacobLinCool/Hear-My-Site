@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,15 +11,29 @@ const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repositoryRoot = resolve(packageRoot, '../..');
 
 try {
+  const stagedPackage = join(fixture, 'package');
+  await mkdir(stagedPackage);
+  await Promise.all([
+    cp(join(packageRoot, 'dist'), join(stagedPackage, 'dist'), { recursive: true }),
+    copyFile(join(packageRoot, 'LICENSE'), join(stagedPackage, 'LICENSE')),
+    copyFile(join(packageRoot, 'README.md'), join(stagedPackage, 'README.md')),
+    copyFile(join(packageRoot, 'package.json'), join(stagedPackage, 'package.json')),
+  ]);
   const { stdout } = await exec('npm', [
     'pack',
     '--json',
     '--pack-destination',
     fixture,
-  ], { cwd: packageRoot });
+  ], { cwd: stagedPackage });
   const packed = JSON.parse(stdout);
   const filename = packed[0]?.filename;
   if (typeof filename !== 'string') throw new Error('npm pack did not return a tarball name.');
+  const files = packed[0]?.files;
+  if (!Array.isArray(files)) throw new Error('npm pack did not return a file manifest.');
+  const shadowNote = files.find(({ path }) => path.endsWith('.shadow.md'));
+  if (shadowNote) {
+    throw new Error(`Packed artifact exposes internal production guidance: ${shadowNote.path}`);
+  }
 
   const consumer = join(fixture, 'consumer');
   await mkdir(consumer);

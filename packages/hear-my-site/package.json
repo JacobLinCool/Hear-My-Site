@@ -5,6 +5,19 @@
   "type": "module",
   "sideEffects": false,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JacobLinCool/Hear-My-Site.git",
+    "directory": "packages/hear-my-site"
+  },
+  "homepage": "https://github.com/JacobLinCool/Hear-My-Site#readme",
+  "bugs": {
+    "url": "https://github.com/JacobLinCool/Hear-My-Site/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "files": ["dist", "README.md", "LICENSE"],
   "exports": {
     ".": {
@@ -23,7 +36,7 @@
     "build": "tsup && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "pack:verify": "pnpm build && npm pack --dry-run && node scripts/verify-pack.mjs"
+    "pack:verify": "pnpm build && node scripts/verify-pack.mjs"
   },
   "devDependencies": {
     "tsup": "8.5.1",
