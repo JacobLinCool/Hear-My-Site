@@ -11,7 +11,7 @@ export default defineConfig({
     name: 'Hear My Browser',
     short_name: 'Hear My Browser',
     description:
-      'Transcribe live tab audio with Gemini or OpenAI and expose it to browser agents through WebMCP.',
+      'Transcribe live tab audio with Gemini or OpenAI for agents such as Codex through WebMCP.',
     minimum_chrome_version: '150',
     permissions: ['storage', 'tabCapture', 'offscreen'],
     host_permissions: [

@@ -1,6 +1,6 @@
 {
   "name": "hear-my-site",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "Headless live browser audio transcription exposed through WebMCP.",
   "type": "module",
   "sideEffects": false,
@@ -43,5 +43,15 @@
     "typescript": "7.0.2",
     "vitest": "4.1.11"
   },
-  "keywords": ["webmcp", "transcription", "gemini", "openai", "browser", "audio"]
+  "keywords": [
+    "webmcp",
+    "live-transcription",
+    "speech-to-text",
+    "browser-audio",
+    "web-audio",
+    "ai-agents",
+    "gemini",
+    "openai",
+    "typescript"
+  ]
 }
