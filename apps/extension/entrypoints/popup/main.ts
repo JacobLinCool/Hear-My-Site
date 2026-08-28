@@ -27,6 +27,7 @@ const elements = {
   provider: requiredElement<HTMLSelectElement>('provider'),
   providerTitle: requiredElement<HTMLElement>('provider-title'),
   modelPill: requiredElement<HTMLElement>('model-pill'),
+  credentialFields: requiredElement<HTMLElement>('credential-fields'),
   credentialLabel: requiredElement<HTMLElement>('credential-label'),
   credentialHelp: requiredElement<HTMLElement>('credential-help'),
   apiKey: requiredElement<HTMLInputElement>('api-key'),
@@ -103,7 +104,7 @@ async function initialize(): Promise<void> {
   }
   await refreshActiveTab();
   populateSettingsForm();
-  if (!settings.apiKey) toggleSettings(true);
+  if (settings.provider !== 'web-speech' && !settings.apiKey) toggleSettings(true);
   render();
 }
 
@@ -115,7 +116,7 @@ async function refreshActiveTab(): Promise<void> {
 }
 
 function handleStartClick(): void {
-  if (!settings.apiKey) {
+  if (settings.provider !== 'web-speech' && !settings.apiKey) {
     toggleSettings(true);
     showToast(`Add a ${providerName(settings.provider)} API key first.`);
     elements.apiKey.focus();
@@ -149,10 +150,13 @@ async function saveSettingsAndStart(streamIdPromise: Promise<string>): Promise<v
   render();
   try {
     const provider = selectedProvider();
-    const apiKey = validateCredential(
-      provider,
-      elements.apiKey.value || (provider === settings.provider ? settings.apiKey : ''),
-    ).value;
+    const apiKey =
+      provider === 'web-speech'
+        ? ''
+        : validateCredential(
+            provider,
+            elements.apiKey.value || (provider === settings.provider ? settings.apiKey : ''),
+          ).value;
     const customVocabulary = elements.vocabulary.value
       .split(/[,\n]/u)
       .map((item) => item.trim())
@@ -341,8 +345,21 @@ function populateSettingsForm(): void {
 function renderProviderSettings(): void {
   const provider = selectedProvider();
   const isGemini = provider === 'gemini';
-  elements.providerTitle.textContent = isGemini ? 'Gemini Live' : 'OpenAI Realtime';
-  elements.modelPill.textContent = isGemini ? '3.5 Transcribe Live' : 'GPT-Live-Transcribe';
+  const isWebSpeech = provider === 'web-speech';
+  elements.providerTitle.textContent = isWebSpeech
+    ? 'Chrome Web Speech'
+    : isGemini
+      ? 'Gemini Live'
+      : 'OpenAI Realtime';
+  elements.modelPill.textContent = isWebSpeech
+    ? 'Browser managed'
+    : isGemini
+      ? '3.5 Transcribe Live'
+      : 'GPT-Live-Transcribe';
+  elements.credentialFields.hidden = isWebSpeech;
+  elements.apiKey.disabled = isWebSpeech;
+  elements.revealKey.disabled = isWebSpeech;
+  elements.clearKey.hidden = isWebSpeech;
   elements.credentialLabel.textContent = `${providerName(provider)} API key`;
   elements.credentialHelp.textContent =
     'Stored only in this browser profile. It is never bundled with the extension.';
@@ -350,17 +367,22 @@ function renderProviderSettings(): void {
     provider === settings.provider && settings.apiKey
       ? 'A key is saved in this browser profile'
       : `Paste your ${providerName(provider)} API key`;
-  elements.clearKey.disabled = provider !== settings.provider || !settings.apiKey;
-  elements.privacyNoteCopy.textContent =
-    `Audio streams directly from this extension to ${providerName(provider)}. Stop releases capture immediately.`;
+  elements.clearKey.disabled = isWebSpeech || provider !== settings.provider || !settings.apiKey;
+  elements.privacyNoteCopy.textContent = isWebSpeech
+    ? 'Audio is handled by Chrome speech recognition and may be processed locally or remotely. Stop releases capture immediately.'
+    : `Audio streams directly from this extension to ${providerName(provider)}. Stop releases capture immediately.`;
 }
 
 function selectedProvider(): TranscriptionProvider {
-  return elements.provider.value === 'openai' ? 'openai' : 'gemini';
+  if (elements.provider.value === 'openai' || elements.provider.value === 'web-speech') {
+    return elements.provider.value;
+  }
+  return 'gemini';
 }
 
 function providerName(provider: TranscriptionProvider): string {
-  return provider === 'gemini' ? 'Gemini' : 'OpenAI';
+  if (provider === 'gemini') return 'Gemini';
+  return provider === 'openai' ? 'OpenAI' : 'Chrome Web Speech';
 }
 
 function toggleSettings(force?: boolean): void {

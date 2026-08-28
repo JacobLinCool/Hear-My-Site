@@ -14,6 +14,7 @@ class FakeMixer implements SessionAudioMixer {
   started = false;
   destroyed = false;
   audioFormat: { sampleRate: number; framesPerChunk: number } | null = null;
+  readonly outputTrack = { kind: 'audio', readyState: 'live' } as MediaStreamTrack;
   #next = 0;
 
   addSource(_input: MediaStream | MediaStreamTrack, options: AudioSourceOptions = {}): string {
@@ -31,12 +32,17 @@ class FakeMixer implements SessionAudioMixer {
     return true;
   }
 
-  async start(
+  async startPcm(
     _onPcm: (chunk: ArrayBuffer) => void,
     format: { sampleRate: number; framesPerChunk: number },
   ): Promise<void> {
     this.started = true;
     this.audioFormat = format;
+  }
+
+  async startMediaStreamTrack(): Promise<MediaStreamTrack> {
+    this.started = true;
+    return this.outputTrack;
   }
 
   async stop(): Promise<void> {
@@ -57,6 +63,7 @@ describe('TranscriptionSession', () => {
     const mixer = new FakeMixer();
     let callbacks: LiveTranscriptionCallbacks | undefined;
     const transport: LiveTranscriber = {
+      inputKind: 'pcm',
       audioFormat: { sampleRate: 24_000, framesPerChunk: 2_400 },
       start: vi.fn(async () => callbacks?.onConnectionReady(1)),
       sendAudio: vi.fn(),
@@ -113,6 +120,7 @@ describe('TranscriptionSession', () => {
         createTranscriber: (args) => {
           callbacks = args.callbacks;
           return {
+            inputKind: 'pcm',
             audioFormat: { sampleRate: 16_000, framesPerChunk: 1_600 },
             async start() { callbacks?.onConnectionReady(1); },
             sendAudio() {},
@@ -138,6 +146,33 @@ describe('TranscriptionSession', () => {
     );
     controller.abort();
     await expect(cancelled).resolves.toMatchObject({ ok: false, code: 'ABORTED' });
+    await session.destroy();
+  });
+
+  it('starts Web Speech with the mixed track and no credential', async () => {
+    const mixer = new FakeMixer();
+    const start = vi.fn(async (_track: MediaStreamTrack) => undefined);
+    const session = new TranscriptionSession({
+      workletUrl: 'worklet.js',
+      options: { provider: 'web-speech' },
+      mixer,
+      dependencies: {
+        randomUUID: () => 'session-web-speech',
+        createTranscriber: (args) => ({
+          inputKind: 'media-stream-track',
+          start: async (track) => {
+            await start(track);
+            args.callbacks.onConnectionReady(1);
+          },
+          async stop() {},
+        }),
+      },
+    });
+    session.addAudioSource(fakeTrack());
+
+    expect((await session.start()).code).toBe('TRANSCRIPTION_STARTED');
+    expect(start).toHaveBeenCalledWith(mixer.outputTrack);
+    expect(session.getState().options.provider).toBe('web-speech');
     await session.destroy();
   });
 });

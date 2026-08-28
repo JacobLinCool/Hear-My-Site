@@ -38,7 +38,7 @@ export const DEFAULT_WEBMCP_TOOLS: Readonly<WebMcpToolIdentities> = Object.freez
     name: 'start_browser_transcription',
     title: 'Start browser transcription',
     description:
-      'Start live transcription from the audio sources supplied by this page. A user gesture and a configured provider credential are required.',
+      'Start live transcription from the audio sources supplied by this page. A user gesture is required; Gemini and OpenAI also require a configured provider credential.',
   }),
   get: Object.freeze({
     name: 'get_browser_transcript',
@@ -103,7 +103,7 @@ export function createWebMcpTools(
   const startProperties: Record<string, unknown> = {
     provider: {
       type: 'string',
-      enum: ['gemini', 'openai'],
+      enum: ['gemini', 'openai', 'web-speech'],
       description: 'Live transcription service. Defaults to the provider configured by the page.',
     },
     languageCode: {

@@ -48,7 +48,16 @@ export {
   type LiveTranscriber,
   type LiveTranscriberArguments,
   type LiveTranscriptionCallbacks,
+  type MediaStreamTrackLiveTranscriber,
+  type PcmLiveTranscriber,
 } from './transcriber';
+export {
+  WebSpeechTranscriber,
+  WEB_SPEECH_RESTART_DELAY_MS,
+  WEB_SPEECH_STOP_TIMEOUT_MS,
+  type SpeechRecognitionLike,
+  type WebSpeechDependencies,
+} from './web-speech';
 export { queryTranscriptState, TranscriptStore } from './transcript-store';
 export {
   createSessionWebMcpExecutor,

@@ -7,7 +7,7 @@ This document contains the exact values to enter for Hear My Browser. The listin
 ### Item summary
 
 ```text
-Transcribe live tab audio with Gemini or OpenAI for agents such as Codex through WebMCP.
+Transcribe live tab audio with Chrome Web Speech, Gemini, or OpenAI for agents such as Codex through WebMCP.
 ```
 
 ### Description
@@ -15,13 +15,13 @@ Transcribe live tab audio with Gemini or OpenAI for agents such as Codex through
 ```text
 Turn live audio in the current Chrome tab into private, incremental transcript context for agents such as Codex through WebMCP.
 
-Hear My Browser lets you listen to a video, lesson, webinar, or browser meeting, transcribe it with your own Gemini or OpenAI API key, and make the live transcript available to Codex or another WebMCP-capable agent.
+Hear My Browser lets you listen to a video, lesson, webinar, or browser meeting, transcribe it with key-free Chrome Web Speech or your own Gemini/OpenAI API key, and make the live transcript available to Codex or another WebMCP-capable agent.
 
 HOW IT WORKS
 
 1. Open an HTTPS page with audio.
 2. Click the Hear My Browser toolbar icon.
-3. Choose Gemini or OpenAI and add your own provider API key.
+3. Choose Chrome Web Speech, or choose Gemini/OpenAI and add your own provider API key.
 4. Select Save & start to begin capturing the current tab.
 5. Read the transcript in the popup or let Codex or another WebMCP-capable agent retrieve new transcript segments.
 6. Select Stop to release capture immediately.
@@ -38,14 +38,14 @@ PRIVACY BY DESIGN
 • Audio streams directly from the extension to the transcription provider selected by the user; it never passes through a developer server.
 • Raw audio is not recorded.
 • There are no ads, analytics, telemetry, or remote logging.
-• Provider settings and the API key are stored only in the local Chrome profile.
+• Provider settings and any Gemini or OpenAI API key are stored only in the local Chrome profile. Chrome Web Speech uses no provider credential.
 • Transcript state uses Chrome session storage and does not survive a browser restart.
 • The extension does not inspect page content or maintain browsing history.
 
 REQUIREMENTS
 
 • Chrome 150 or later with the current WebMCP testing capability enabled.
-• A user-supplied Gemini or OpenAI API key.
+• No API key for Chrome Web Speech; a user-supplied key when Gemini or OpenAI is selected.
 • An HTTPS page containing audible media.
 
 Hear My Browser does not provide speaker diarization and does not fabricate speaker labels.
@@ -79,7 +79,7 @@ Once the repository is public, use its repository root as the homepage and its i
 ### Single purpose description
 
 ```text
-Hear My Browser captures audio only from the tab the user explicitly starts, transcribes it through the user's selected Gemini or OpenAI provider, and exposes the resulting live transcript to Codex and other WebMCP-capable agents on that same tab.
+Hear My Browser captures audio only from the tab the user explicitly starts, transcribes it through the user's selected Chrome Web Speech, Gemini, or OpenAI provider, and exposes the resulting live transcript to Codex and other WebMCP-capable agents on that same tab.
 ```
 
 ### Permission justifications
@@ -116,13 +116,13 @@ Select:
 No, I am not using remote code.
 ```
 
-All executable JavaScript and the audio worklet are packaged in the extension. Connections to Gemini and OpenAI exchange audio, configuration, and transcript data; they do not download executable code.
+All executable JavaScript and the audio worklet are packaged in the extension. Gemini and OpenAI connections exchange audio, configuration, and transcript data; Chrome Web Speech is browser-managed. None downloads executable extension code.
 
 ### Data usage disclosures
 
 Select only these data types:
 
-- **Authentication information** — the user-supplied Gemini or OpenAI API key is stored locally and sent to the selected provider.
+- **Authentication information** — when Gemini or OpenAI is selected, the user-supplied API key is stored locally and sent to that provider. Chrome Web Speech requires no authentication information.
 - **Personal communications** — a user may explicitly transcribe audio from an online meeting or conversation.
 - **Website content** — captured tab audio, resulting transcript text, and the active tab title.
 
@@ -147,14 +147,14 @@ This working tree currently has no configured Git remote, so there is no truthfu
 ## Reviewer testing instructions
 
 ```text
-Prerequisites: Chrome 150 or later with chrome://flags/#enable-webmcp-testing enabled, a valid Gemini or OpenAI API key supplied by the tester, and an HTTPS page with audible media.
+Prerequisites: Chrome 150 or later with chrome://flags/#enable-webmcp-testing enabled and an HTTPS page with audible media. Chrome Web Speech needs no API key; Gemini and OpenAI require a valid tester-supplied key.
 
 1. Open the HTTPS media page and click the Hear My Browser toolbar icon.
-2. Open settings, choose Gemini or OpenAI, enter the tester's provider API key, and select Save & start.
+2. Open settings, choose Chrome Web Speech, and select Save & start. Gemini or OpenAI can instead be tested with the tester's provider API key.
 3. Confirm that the popup shows a LIVE state and that transcript text appears while the tab plays audio.
 4. On a WebMCP-capable page, confirm that start_browser_transcription, get_browser_transcript, and stop_browser_transcription are registered.
 5. From Codex or another WebMCP-capable agent, call get_browser_transcript and confirm that it returns incremental segments and a cursor.
 6. Select Stop and confirm that capture ends and the LIVE badge disappears.
 
-The extension does not include or provide a shared API key. The key entered by the tester is stored only in that Chrome profile and can be removed with Forget key.
+The extension does not include or provide a shared API key. Chrome Web Speech requires none. A Gemini or OpenAI key entered by the tester is stored only in that Chrome profile and can be removed with Forget key.
 ```

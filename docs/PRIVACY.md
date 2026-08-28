@@ -1,6 +1,6 @@
 # Hear My Browser Privacy Policy
 
-Effective date: August 28, 2026
+Effective date: August 29, 2026
 
 Hear My Browser transcribes audio from a browser tab only after the user explicitly starts a session from the extension popup. This policy describes the Chrome extension named **Hear My Browser**. It does not cover unrelated websites or services.
 
@@ -8,7 +8,7 @@ Hear My Browser transcribes audio from a browser tab only after the user explici
 
 Hear My Browser handles only the data needed to provide live transcription:
 
-- **Provider credential and preferences:** the selected transcription provider, the user-supplied API key, language hint, transcript style, and optional vocabulary.
+- **Provider credential and preferences:** the selected transcription provider, language hint, transcript style, optional vocabulary, and—only for Gemini or OpenAI—the user-supplied API key.
 - **Captured tab audio:** audio from the active tab selected by the user.
 - **Transcript and session state:** interim and final transcript text, the captured tab title, session identifiers, timestamps, status, and errors needed to operate the current session.
 
@@ -31,14 +31,15 @@ Hear My Browser has no developer-operated server. Data is sent only to the trans
 
 - **Google Gemini:** the API key, captured audio, and transcription configuration are sent directly to Google Gemini at `generativelanguage.googleapis.com`.
 - **OpenAI:** the API key, captured audio, and transcription configuration are sent directly to OpenAI at `api.openai.com`.
+- **Chrome Web Speech:** captured audio is passed to Chrome's speech recognition implementation without an API key. Chrome determines whether recognition is performed locally or by a browser-managed remote service.
 
-The selected provider returns transcript results directly to the extension. Use of either provider is also governed by that provider's terms and privacy policy.
+The selected provider returns transcript results directly to the extension. Use of each provider is also governed by that provider's terms and privacy policy.
 
 No user data is sold. No user data is transferred to third parties except the selected transcription provider for the user-requested transcription purpose, or when required by law.
 
 ## Local storage and retention
 
-- The selected provider, API key, language hint, transcript style, and optional vocabulary are stored in `chrome.storage.local` in the user's Chrome profile. They remain there until the user chooses **Forget key**, clears the extension's storage, or uninstalls the extension.
+- The selected provider, language hint, transcript style, and optional vocabulary are stored in `chrome.storage.local` in the user's Chrome profile. A Gemini or OpenAI API key is stored there until the user chooses **Forget key**, clears the extension's storage, switches to Chrome Web Speech, or uninstalls the extension. Chrome Web Speech stores no provider credential.
 - Transcript text and session state are stored in `chrome.storage.session`. They do not survive a browser restart and are removed when the extension is uninstalled.
 - Raw audio is streamed for live transcription and is not recorded or stored by the extension.
 - Stopping a session immediately releases the tab-capture tracks and closes the live provider connection. The completed transcript remains in session storage until the browser session ends.
@@ -54,7 +55,7 @@ All executable extension code is packaged with the extension. Hear My Browser do
 
 ## Security and user control
 
-Credentials are never bundled with the extension, written to logs, returned through WebMCP tools, or sent to the developer. A page can read or stop only the transcription session owned by that tab. The user can stop capture at any time from the extension popup and can remove the stored provider key with **Forget key**.
+Credentials are never bundled with the extension, written to logs, returned through WebMCP tools, or sent to the developer. A page can read or stop only the transcription session owned by that tab. The user can stop capture at any time from the extension popup and can remove a stored Gemini or OpenAI key with **Forget key**.
 
 ## Changes to this policy
 

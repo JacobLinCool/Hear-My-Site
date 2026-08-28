@@ -62,6 +62,8 @@ export class AudioMixer {
   #master: GainNode | null = null;
   #worklet: AudioWorkletNode | null = null;
   #mutedOutput: GainNode | null = null;
+  #mediaStreamOutput: MediaStreamAudioDestinationNode | null = null;
+  #outputTrack: MediaStreamTrack | null = null;
   #running = false;
 
   constructor(args: {
@@ -122,19 +124,20 @@ export class AudioMixer {
     return true;
   }
 
-  async start(
+  async startPcm(
     onPcm: (chunk: ArrayBuffer) => void,
     format: PcmAudioFormat,
   ): Promise<void> {
-    if (this.#running) return;
-    if (this.sourceCount === 0) {
-      throw new HearMySiteError('NO_ACTIVE_AUDIO', 'Add at least one live audio source before starting.');
+    if (this.#running) {
+      if (this.#worklet) return;
+      throw new HearMySiteError(
+        'AUDIO_OUTPUT_CONFLICT',
+        'The audio mixer is already running with a MediaStream output.',
+      );
     }
-    const context = this.#dependencies.createAudioContext();
-    try {
-      await context.audioWorklet.addModule(this.#workletUrl);
-      const master = context.createGain();
+    await this.#startGraph(async (context, master) => {
       validatePcmFormat(format);
+      await context.audioWorklet.addModule(this.#workletUrl);
       const worklet = this.#dependencies.createWorkletNode(context, WORKLET_NAME, format);
       const mutedOutput = context.createGain();
       mutedOutput.gain.value = 0;
@@ -142,23 +145,39 @@ export class AudioMixer {
       worklet.port.onmessage = (event: MessageEvent<unknown>) => {
         if (event.data instanceof ArrayBuffer) onPcm(event.data);
       };
-      this.#context = context;
-      this.#master = master;
       this.#worklet = worklet;
       this.#mutedOutput = mutedOutput;
-      this.#running = true;
-      for (const record of this.#sources.values()) this.#attachRecord(record);
-      if (context.state !== 'running') await context.resume();
-      if (context.state !== 'running') {
+    });
+  }
+
+  async startMediaStreamTrack(): Promise<MediaStreamTrack> {
+    if (this.#running) {
+      if (this.#outputTrack?.readyState === 'live') return this.#outputTrack;
+      throw new HearMySiteError(
+        'AUDIO_OUTPUT_CONFLICT',
+        'The audio mixer is already running with PCM output.',
+      );
+    }
+    await this.#startGraph((context, master) => {
+      const output = context.createMediaStreamDestination();
+      const track = output.stream.getAudioTracks()[0];
+      if (!track) {
         throw new HearMySiteError(
-          'USER_GESTURE_REQUIRED',
-          'The browser requires a user gesture before audio processing can start.',
+          'MEDIA_STREAM_OUTPUT_FAILED',
+          'The browser did not create a mixed audio track.',
         );
       }
-    } catch (error) {
-      await this.#closeGraph(context);
-      throw error;
+      master.connect(output);
+      this.#mediaStreamOutput = output;
+      this.#outputTrack = track;
+    });
+    if (!this.#outputTrack) {
+      throw new HearMySiteError(
+        'MEDIA_STREAM_OUTPUT_FAILED',
+        'The browser did not create a mixed audio track.',
+      );
     }
+    return this.#outputTrack;
   }
 
   async stop(): Promise<void> {
@@ -181,6 +200,33 @@ export class AudioMixer {
     for (const record of this.#sources.values()) this.#releaseRecord(record, false);
     this.#sources.clear();
     this.#emitSourceCount();
+  }
+
+  async #startGraph(
+    configureOutput: (context: AudioContext, master: GainNode) => void | Promise<void>,
+  ): Promise<void> {
+    if (this.sourceCount === 0) {
+      throw new HearMySiteError('NO_ACTIVE_AUDIO', 'Add at least one live audio source before starting.');
+    }
+    const context = this.#dependencies.createAudioContext();
+    const master = context.createGain();
+    this.#context = context;
+    this.#master = master;
+    try {
+      await configureOutput(context, master);
+      this.#running = true;
+      for (const record of this.#sources.values()) this.#attachRecord(record);
+      if (context.state !== 'running') await context.resume();
+      if (context.state !== 'running') {
+        throw new HearMySiteError(
+          'USER_GESTURE_REQUIRED',
+          'The browser requires a user gesture before audio processing can start.',
+        );
+      }
+    } catch (error) {
+      await this.#closeGraph(context);
+      throw error;
+    }
   }
 
   #attachRecord(record: SourceRecord): void {
@@ -233,9 +279,13 @@ export class AudioMixer {
     this.#worklet?.disconnect();
     this.#master?.disconnect();
     this.#mutedOutput?.disconnect();
+    this.#mediaStreamOutput?.disconnect();
+    if (this.#outputTrack?.readyState === 'live') this.#outputTrack.stop();
     this.#worklet = null;
     this.#master = null;
     this.#mutedOutput = null;
+    this.#mediaStreamOutput = null;
+    this.#outputTrack = null;
     this.#context = null;
     this.#running = false;
     if (context.state !== 'closed') await context.close();

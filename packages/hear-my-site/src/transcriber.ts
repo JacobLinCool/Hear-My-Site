@@ -6,6 +6,8 @@ import type {
 } from './contracts';
 import { GeminiLiveTranscriber } from './gemini-live';
 import { OpenAiLiveTranscriber } from './openai-live';
+import { WebSpeechTranscriber } from './web-speech';
+import { HearMySiteError } from './errors';
 
 export interface LiveTranscriptionCallbacks {
   onInterim(text: string): void;
@@ -14,16 +16,25 @@ export interface LiveTranscriptionCallbacks {
   onFatalError(code: string, message: string): void;
 }
 
-export interface LiveTranscriber {
+export interface PcmLiveTranscriber {
+  readonly inputKind: 'pcm';
   readonly audioFormat: PcmAudioFormat;
   start(): Promise<void>;
   sendAudio(chunk: ArrayBuffer): void;
   stop(): Promise<void>;
 }
 
+export interface MediaStreamTrackLiveTranscriber {
+  readonly inputKind: 'media-stream-track';
+  start(track: MediaStreamTrack): Promise<void>;
+  stop(): Promise<void>;
+}
+
+export type LiveTranscriber = PcmLiveTranscriber | MediaStreamTrackLiveTranscriber;
+
 export interface LiveTranscriberArguments {
   provider: TranscriptionProvider;
-  credential: CredentialInput;
+  credential: CredentialInput | null;
   options: TranscriptionOptions;
   callbacks: LiveTranscriptionCallbacks;
 }
@@ -31,8 +42,24 @@ export interface LiveTranscriberArguments {
 export function createLiveTranscriber(args: LiveTranscriberArguments): LiveTranscriber {
   switch (args.provider) {
     case 'gemini':
-      return new GeminiLiveTranscriber(args);
+      if (!args.credential) {
+        throw new HearMySiteError('MISSING_CREDENTIAL', 'Gemini transcription requires a credential.');
+      }
+      return new GeminiLiveTranscriber({
+        credential: args.credential,
+        options: args.options,
+        callbacks: args.callbacks,
+      });
     case 'openai':
-      return new OpenAiLiveTranscriber(args);
+      if (!args.credential) {
+        throw new HearMySiteError('MISSING_CREDENTIAL', 'OpenAI transcription requires a credential.');
+      }
+      return new OpenAiLiveTranscriber({
+        credential: args.credential,
+        options: args.options,
+        callbacks: args.callbacks,
+      });
+    case 'web-speech':
+      return new WebSpeechTranscriber(args);
   }
 }

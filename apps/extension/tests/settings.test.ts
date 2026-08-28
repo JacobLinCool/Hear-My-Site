@@ -27,6 +27,22 @@ describe('settings', () => {
     });
   });
 
+  it('keeps Web Speech settings without requiring an API key', () => {
+    expect(parseStoredSettings({
+      provider: 'web-speech',
+      apiKey: '',
+      languageCode: 'en-US',
+      mode: 'SMART',
+      customVocabulary: ['WebMCP'],
+    })).toEqual({
+      provider: 'web-speech',
+      apiKey: '',
+      languageCode: 'en-US',
+      mode: 'SMART',
+      customVocabulary: ['WebMCP'],
+    });
+  });
+
   it('strictly validates tool-provided overrides', () => {
     const settings = parseStoredSettings({
       apiKey: 'test-key-abcdefghijklmnopqrstuvwxyz',

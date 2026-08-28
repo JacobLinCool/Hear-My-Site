@@ -40,10 +40,10 @@ export function resolveOptions(
 }
 
 function normalizeProvider(value: unknown): TranscriptionProvider {
-  if (value === 'gemini' || value === 'openai') return value;
+  if (value === 'gemini' || value === 'openai' || value === 'web-speech') return value;
   throw new HearMySiteError(
     'INVALID_TRANSCRIPTION_PROVIDER',
-    'provider must be gemini or openai.',
+    'provider must be gemini, openai, or web-speech.',
   );
 }
 

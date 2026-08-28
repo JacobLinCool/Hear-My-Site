@@ -37,14 +37,17 @@
           <select id="provider" name="provider">
             <option value="gemini">Gemini 3.5 Transcribe Live</option>
             <option value="openai">OpenAI GPT-Live-Transcribe</option>
+            <option value="web-speech">Chrome Web Speech</option>
           </select>
 
-          <label class="field-label" id="credential-label" for="api-key">Gemini API key</label>
-          <div class="secret-field">
-            <input id="api-key" name="apiKey" type="password" autocomplete="off" spellcheck="false" maxlength="200" placeholder="Paste a key or keep the saved one" />
-            <button id="reveal-key" class="field-action" type="button">Show</button>
+          <div id="credential-fields">
+            <label class="field-label" id="credential-label" for="api-key">Gemini API key</label>
+            <div class="secret-field">
+              <input id="api-key" name="apiKey" type="password" autocomplete="off" spellcheck="false" maxlength="200" placeholder="Paste a key or keep the saved one" />
+              <button id="reveal-key" class="field-action" type="button">Show</button>
+            </div>
+            <p class="field-help" id="credential-help">Stored only in this browser profile. It is never bundled with the extension.</p>
           </div>
-          <p class="field-help" id="credential-help">Stored only in this browser profile. It is never bundled with the extension.</p>
 
           <div class="field-grid">
             <div>

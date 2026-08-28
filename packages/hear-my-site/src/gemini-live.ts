@@ -6,7 +6,7 @@ import {
 } from './contracts';
 import { arrayBufferToBase64 } from './audio-encoding';
 import { HearMySiteError } from './errors';
-import type { LiveTranscriber, LiveTranscriptionCallbacks } from './transcriber';
+import type { PcmLiveTranscriber, LiveTranscriptionCallbacks } from './transcriber';
 
 const API_KEY_ENDPOINT =
   'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
@@ -30,7 +30,8 @@ const DEFAULT_DEPENDENCIES: GeminiLiveDependencies = {
   clearTimeout: (timer) => globalThis.clearTimeout(timer),
 };
 
-export class GeminiLiveTranscriber implements LiveTranscriber {
+export class GeminiLiveTranscriber implements PcmLiveTranscriber {
+  readonly inputKind = 'pcm' as const;
   readonly audioFormat = Object.freeze({ sampleRate: 16_000, framesPerChunk: 1_600 });
   readonly #credential: CredentialInput;
   readonly #options: TranscriptionOptions;

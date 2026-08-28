@@ -32,8 +32,8 @@ The product is used during live or long-running browser audio: online meetings, 
 
 - Exactly three WebMCP roles: start the local session, retrieve incremental results, and stop the local session. Adopters may replace every role's name, title, and description as one validated identity set.
 - Chrome 150+ and the current `document.modelContext` imperative API are required. There is no polyfill or no-WebMCP mode.
-- Gemini 3.5 Transcribe Live receives 16 kHz mono PCM16 chunks; OpenAI GPT-Live-Transcribe receives 24 kHz mono PCM16 over WebRTC.
-- The explicitly configured provider accepts a direct browser API key or ephemeral token; no provider switching or backend requirement is imposed.
+- Gemini 3.5 Transcribe Live receives 16 kHz mono PCM16 chunks; OpenAI GPT-Live-Transcribe receives 24 kHz mono PCM16 over WebRTC; Chrome Web Speech receives one mixed `MediaStreamTrack`.
+- Gemini and OpenAI accept a direct browser API key or ephemeral token. Chrome Web Speech requires no credential and may be processed locally or remotely by Chrome. No provider silently switches to another provider.
 - Credentials are either an API key, an ephemeral token, or an asynchronous provider. Adopters may explicitly allow the start-role tool to receive a credential supplied by Codex or another calling agent; the package never persists or returns credentials.
 - Adopters may configure bounded, cancellable transcript waits up to 30 seconds so Codex or another agent can follow a live session without wasteful polling.
 - The meeting demo is fixed to Gemini and automatically requests constrained, single-use ephemeral tokens from its same-origin Worker. Visitors never supply an API key or token, and WebMCP never accepts or returns credentials. Participant tiles use real local audio levels for speaking feedback; while WebMCP is joined, the room also shows a bounded live-caption overlay and explicit WebMCP presence.
@@ -47,7 +47,7 @@ Hear My Site is the embeddable member of the Hear My Browser family. The package
 
 ## Evidence on Hand
 
-- A working WXT extension with popup, tab capture, offscreen audio processing, Gemini and OpenAI transports, WebMCP registration, and 13 regression tests.
+- A working WXT extension with popup, tab capture, offscreen audio processing, Gemini, OpenAI, and Chrome Web Speech transports, WebMCP registration, and regression tests.
 - Existing extension icon assets under `public/icons/`.
 - Official Gemini Live transcription, OpenAI Realtime transcription/WebRTC, Chrome WebMCP imperative API, and Cloudflare Durable Object Hibernation WebSocket documentation.
 - No customer logos, testimonials, adoption counts, latency claims, or production deployment claims are available and none may be fabricated.
@@ -57,7 +57,7 @@ Hear My Site is the embeddable member of the Hear My Browser family. The package
 - One core contract: manual calls and WebMCP tools operate the same session and cursor state.
 - Private by construction: media and transcripts never pass through the Worker; the demo’s long-lived Gemini key stays in a Worker secret and only short-lived constrained tokens reach participant pages.
 - Explicit control: capture starts through a user action or a tool call from Codex or another agent, and resource ownership is always observable and deterministic.
-- Honest constraints: unsupported browsers and unavailable network paths fail clearly instead of taking hidden fallback paths.
+- Honest constraints: required provider capabilities and unavailable network paths fail clearly. Unsupported optional recognition enhancements are ignored without preventing basic transcription.
 - Integrator ownership: the package provides behavior and lifecycle, never product UI.
 
 ## Accessibility & Inclusion

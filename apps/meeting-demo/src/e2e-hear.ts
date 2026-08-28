@@ -28,7 +28,11 @@ class TestAudioMixer implements SessionAudioMixer {
     return this.#sources.delete(id);
   }
 
-  async start(): Promise<void> {}
+  async startPcm(): Promise<void> {}
+
+  async startMediaStreamTrack(): Promise<MediaStreamTrack> {
+    throw new Error('The Gemini-only E2E transport does not use MediaStreamTrack output.');
+  }
 
   async stop(): Promise<void> {
     for (const [id, source] of this.#sources) {
@@ -62,6 +66,7 @@ export async function createE2eHearMySite(
     dependencies: {
       randomUUID: () => `e2e-session-${crypto.randomUUID()}`,
       createTranscriber: ({ callbacks }) => ({
+        inputKind: 'pcm',
         audioFormat: { sampleRate: 16_000, framesPerChunk: 1_600 },
         async start() {
           callbacks.onConnectionReady(1);

@@ -1,7 +1,7 @@
 export const GEMINI_MODEL = 'gemini-3.5-transcribe-live' as const;
 export const OPENAI_MODEL = 'gpt-live-transcribe' as const;
 
-export type TranscriptionProvider = 'gemini' | 'openai';
+export type TranscriptionProvider = 'gemini' | 'openai' | 'web-speech';
 
 export type TranscriptionStatus =
   | 'idle'

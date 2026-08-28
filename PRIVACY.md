@@ -4,9 +4,9 @@ Hear My Site and Hear My Browser process only the data required to transcribe au
 
 ## Shared transcription core
 
-- **Audio:** mixed locally, converted to 16-bit PCM, and streamed directly to the explicitly selected Gemini or OpenAI live transcription API.
+- **Audio:** mixed locally. Gemini and OpenAI receive 16-bit PCM through their live APIs; Chrome Web Speech receives one mixed browser audio track and Chrome determines whether recognition runs locally or remotely.
 - **Transcript:** received from the selected provider and retained in the current in-browser session state for incremental reads.
-- **Credential:** accepted as an API key, constrained ephemeral token, or async provider result. The package keeps it in memory only and clears it on `destroy()`.
+- **Credential:** Gemini and OpenAI accept an API key, constrained ephemeral token, or async provider result. The package keeps it in memory only and clears it on `destroy()`. Chrome Web Speech requires no credential.
 - **Preferences:** language hint, Smart or Verbatim mode, and optional vocabulary are kept on the package instance.
 
 The package has no analytics, advertising, telemetry, remote logging, developer backend, or persistence. It does not record raw audio or inspect page content.
@@ -31,7 +31,7 @@ Media travels peer-to-peer through WebRTC. The demo configures public STUN but n
 
 The extension intentionally differs from the headless package in two local-storage responsibilities:
 
-- The selected provider, its user-supplied API key, and transcription preferences are stored in `chrome.storage.local` for that browser profile.
+- The selected provider and transcription preferences are stored in `chrome.storage.local` for that browser profile. A user-supplied API key is stored only when Gemini or OpenAI is selected; Chrome Web Speech stores no provider credential.
 - Transcript state is stored in `chrome.storage.session` and does not survive a browser restart.
 
 The extension captures tab audio only after a toolbar user gesture. Stopping closes the selected provider transport, stops package-owned tab-capture tracks, and closes its audio processing graph. A page can read or stop only the session owned by that tab. Uninstalling removes browser-managed extension storage.
@@ -41,10 +41,11 @@ The extension captures tab audio only after a toolbar user gesture. Stopping clo
 - Gemini audio/configuration: `wss://generativelanguage.googleapis.com`
 - Gemini ephemeral-token provisioning: `https://generativelanguage.googleapis.com/v1beta/auth_tokens`
 - OpenAI session setup and WebRTC media/data: `https://api.openai.com`
+- Chrome Web Speech: browser-managed speech recognition; Chrome may process audio locally or use a browser-managed remote service
 - Demo signaling: the demo’s own same-origin WebSocket endpoint
 - WebRTC connectivity checks: the configured public Google STUN endpoint
 
-Use of Gemini, OpenAI, and public STUN is governed by the applicable service terms and privacy policies.
+Use of Gemini, OpenAI, Chrome speech recognition, and public STUN is governed by the applicable service terms and privacy policies.
 
 ## Browser permissions
 

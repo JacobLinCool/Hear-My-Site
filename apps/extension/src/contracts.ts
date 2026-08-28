@@ -41,7 +41,7 @@ export interface TranscriptState extends CoreTranscriptState {
 
 export interface StartOffscreenPayload {
   streamId: string;
-  credential: Credential;
+  credential?: Credential;
   tabId: number;
   tabTitle: string | null;
   options: TranscriptionOptions;

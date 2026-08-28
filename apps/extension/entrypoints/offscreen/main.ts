@@ -79,7 +79,7 @@ async function startTranscription(
 
     session = new TranscriptionSession({
       workletUrl: chrome.runtime.getURL('/audio-worklet.js'),
-      credential: payload.credential,
+      ...(payload.credential ? { credential: payload.credential } : {}),
       options: payload.options,
     });
     session.addAudioSource(media, { id: 'tab-capture', owned: true });
@@ -112,7 +112,7 @@ async function startTranscription(
     if (playbackContext && playbackContext.state !== 'closed') {
       await playbackContext.close().catch(() => undefined);
     }
-    const message = safeErrorMessage(error, payload.credential.value);
+    const message = safeErrorMessage(error, payload.credential?.value);
     lastState = {
       ...lastState,
       tabId: payload.tabId,
@@ -191,9 +191,8 @@ function failure<T>(code: string, message: string, data?: T): CommandResult<T> {
   return data === undefined ? { ok: false, code, message } : { ok: false, code, message, data };
 }
 
-function safeErrorMessage(error: unknown, credential: string): string {
+function safeErrorMessage(error: unknown, credential?: string): string {
   const message = error instanceof Error ? error.message : 'The tab audio session could not start.';
-  return message
-    .replaceAll(credential, '[redacted]')
-    .replace(/([?&](?:key|access_token)=)[^&\s]+/giu, '$1[redacted]');
+  const redacted = credential ? message.replaceAll(credential, '[redacted]') : message;
+  return redacted.replace(/([?&](?:key|access_token)=)[^&\s]+/giu, '$1[redacted]');
 }

@@ -6,7 +6,7 @@ import {
   type TranscriptionOptions,
 } from './contracts';
 import { HearMySiteError } from './errors';
-import type { LiveTranscriber, LiveTranscriptionCallbacks } from './transcriber';
+import type { PcmLiveTranscriber, LiveTranscriptionCallbacks } from './transcriber';
 
 const REALTIME_CALLS_ENDPOINT = 'https://api.openai.com/v1/realtime/calls';
 const SETUP_TIMEOUT_MS = 15_000;
@@ -34,7 +34,8 @@ interface TranscriptItem {
   finalText: string | null;
 }
 
-export class OpenAiLiveTranscriber implements LiveTranscriber {
+export class OpenAiLiveTranscriber implements PcmLiveTranscriber {
+  readonly inputKind = 'pcm' as const;
   readonly audioFormat = Object.freeze({ sampleRate: 24_000, framesPerChunk: 2_400 });
   readonly #credential: CredentialInput;
   readonly #options: TranscriptionOptions;

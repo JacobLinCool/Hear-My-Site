@@ -22,7 +22,7 @@ describe('WebMCP contract', () => {
       properties: { maxChars: { default: 50_000 }, includeInterim: { default: true } },
     });
     expect(tools[0]?.inputSchema).toMatchObject({
-      properties: { provider: { enum: ['gemini', 'openai'] } },
+      properties: { provider: { enum: ['gemini', 'openai', 'web-speech'] } },
     });
   });
 

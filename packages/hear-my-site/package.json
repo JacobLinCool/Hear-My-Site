@@ -1,6 +1,6 @@
 {
   "name": "hear-my-site",
-  "version": "0.0.1",
+  "version": "0.1.2",
   "description": "Headless live browser audio transcription exposed through WebMCP.",
   "type": "module",
   "sideEffects": false,

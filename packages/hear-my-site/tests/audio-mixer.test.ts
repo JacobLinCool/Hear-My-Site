@@ -41,12 +41,24 @@ class FakeWorkletNode extends FakeNode {
   readonly port = { onmessage: null as ((event: MessageEvent<unknown>) => void) | null };
 }
 
+class FakeMediaStreamDestinationNode extends FakeNode {
+  constructor(readonly outputTrack: FakeTrack) {
+    super();
+  }
+
+  readonly stream = {
+    getAudioTracks: () => [this.outputTrack as unknown as MediaStreamTrack],
+  };
+}
+
 class FakeAudioContext {
   state: AudioContextState = 'suspended';
   readonly destination = new FakeNode();
   readonly moduleUrls: string[] = [];
   readonly mediaSources: FakeNode[] = [];
   readonly gains: FakeGainNode[] = [];
+  readonly outputTrack = new FakeTrack();
+  readonly mediaStreamDestination = new FakeMediaStreamDestinationNode(this.outputTrack);
   readonly audioWorklet = {
     addModule: async (url: string) => {
       this.moduleUrls.push(url);
@@ -63,6 +75,10 @@ class FakeAudioContext {
     const node = new FakeNode();
     this.mediaSources.push(node);
     return node as unknown as MediaStreamAudioSourceNode;
+  }
+
+  createMediaStreamDestination(): MediaStreamAudioDestinationNode {
+    return this.mediaStreamDestination as unknown as MediaStreamAudioDestinationNode;
   }
 
   async resume(): Promise<void> {
@@ -89,7 +105,7 @@ describe('AudioMixer', () => {
     const third = new FakeTrack();
     mixer.addSource(first as unknown as MediaStreamTrack, { id: 'first', gain: 0.5 });
     mixer.addSource(second as unknown as MediaStreamTrack, { id: 'second' });
-    await mixer.start(pcm, { sampleRate: 24_000, framesPerChunk: 2_400 });
+    await mixer.startPcm(pcm, { sampleRate: 24_000, framesPerChunk: 2_400 });
 
     expect(graph.context.moduleUrls).toEqual(['https://site.example/audio-worklet.js']);
     expect(graph.context.mediaSources).toHaveLength(2);
@@ -126,13 +142,37 @@ describe('AudioMixer', () => {
     const borrowed = new FakeTrack();
     mixer.addSource(owned as unknown as MediaStreamTrack, { id: 'owned', owned: true });
     mixer.addSource(borrowed as unknown as MediaStreamTrack, { id: 'borrowed' });
-    await mixer.start(() => undefined, { sampleRate: 16_000, framesPerChunk: 1_600 });
+    await mixer.startPcm(() => undefined, { sampleRate: 16_000, framesPerChunk: 1_600 });
     expect(mixer.removeSource('owned')).toBe(true);
     expect(owned.stopCount).toBe(1);
     expect(onEmpty).not.toHaveBeenCalled();
     borrowed.end();
     expect(onEmpty).toHaveBeenCalledOnce();
     expect(mixer.sourceCount).toBe(0);
+  });
+
+  it('mixes sources into an owned MediaStreamTrack without loading the PCM worklet', async () => {
+    const graph = graphDependencies();
+    const mixer = new AudioMixer({
+      workletUrl: 'worklet.js',
+      dependencies: graph.dependencies,
+    });
+    const first = new FakeTrack();
+    const second = new FakeTrack();
+    mixer.addSource(first as unknown as MediaStreamTrack, { id: 'first', gain: 0.75 });
+    mixer.addSource(second as unknown as MediaStreamTrack, { id: 'second' });
+
+    const output = await mixer.startMediaStreamTrack();
+
+    expect(output).toBe(graph.context.outputTrack);
+    expect(graph.context.moduleUrls).toEqual([]);
+    expect(graph.context.mediaSources).toHaveLength(2);
+    expect(graph.context.gains[0]?.connections).toContain(graph.context.mediaStreamDestination);
+    expect(graph.context.gains.some((gain) => gain.gain.value === 0.75)).toBe(true);
+    await mixer.stop();
+    expect(graph.context.outputTrack.stopCount).toBe(1);
+    expect(first.stopCount).toBe(0);
+    expect(second.stopCount).toBe(0);
   });
 });
 

@@ -27,7 +27,8 @@ export interface SessionAudioMixer {
   readonly sourceCount: number;
   addSource(input: MediaStream | MediaStreamTrack, options?: AudioSourceOptions): string;
   removeSource(id: string): boolean;
-  start(onPcm: (chunk: ArrayBuffer) => void, format: PcmAudioFormat): Promise<void>;
+  startPcm(onPcm: (chunk: ArrayBuffer) => void, format: PcmAudioFormat): Promise<void>;
+  startMediaStreamTrack(): Promise<MediaStreamTrack>;
   stop(): Promise<void>;
   destroy(): Promise<void>;
 }
@@ -35,7 +36,7 @@ export interface SessionAudioMixer {
 export interface TranscriptionSessionDependencies {
   createTranscriber(args: {
     provider: TranscriptionOptions['provider'];
-    credential: CredentialInput;
+    credential: CredentialInput | null;
     options: TranscriptionOptions;
     callbacks: LiveTranscriptionCallbacks;
   }): LiveTranscriber;
@@ -217,19 +218,18 @@ export class TranscriptionSession {
     signal: AbortSignal | undefined,
   ): Promise<CommandResult<SessionSummary>> {
     if (signal?.aborted) return failure('ABORTED', 'Starting transcription was aborted.');
-    if (!this.#credential) {
-      return failure('MISSING_CREDENTIAL', 'Set a provider credential before starting transcription.');
-    }
-    if (this.#mixer.sourceCount === 0) {
-      return failure('NO_ACTIVE_AUDIO', 'Add at least one live audio source before starting.');
-    }
-
     let options: TranscriptionOptions;
     try {
       options = resolveOptions(this.#baseOptions, overrides);
     } catch (error) {
       const details = errorDetails(error);
       return failure(details.code, details.message);
+    }
+    if (options.provider !== 'web-speech' && !this.#credential) {
+      return failure('MISSING_CREDENTIAL', 'Set a provider credential before starting transcription.');
+    }
+    if (this.#mixer.sourceCount === 0) {
+      return failure('NO_ACTIVE_AUDIO', 'Add at least one live audio source before starting.');
     }
 
     this.#store.begin({
@@ -266,12 +266,18 @@ export class TranscriptionSession {
         },
       });
       this.#transcriber = transcriber;
-      await this.#mixer.start(
-        (chunk) => transcriber.sendAudio(chunk),
-        transcriber.audioFormat,
-      );
+      if (transcriber.inputKind === 'pcm') {
+        await this.#mixer.startPcm(
+          (chunk) => transcriber.sendAudio(chunk),
+          transcriber.audioFormat,
+        );
+      } else {
+        const track = await this.#mixer.startMediaStreamTrack();
+        if (aborted) throw new HearMySiteError('ABORTED', 'Starting transcription was aborted.');
+        await transcriber.start(track);
+      }
       if (aborted) throw new HearMySiteError('ABORTED', 'Starting transcription was aborted.');
-      await transcriber.start();
+      if (transcriber.inputKind === 'pcm') await transcriber.start();
       if (aborted) throw new HearMySiteError('ABORTED', 'Starting transcription was aborted.');
       return success(
         'TRANSCRIPTION_STARTED',

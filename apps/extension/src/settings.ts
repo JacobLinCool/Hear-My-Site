@@ -47,7 +47,7 @@ export function resolveTranscriptionOptions(
 }
 
 export function validateCredential(
-  provider: TranscriptionProvider,
+  provider: Exclude<TranscriptionProvider, 'web-speech'>,
   value: string,
 ): Credential {
   const normalized = value.trim();
@@ -84,7 +84,8 @@ function normalizeLanguageCode(value: unknown): string {
 }
 
 function normalizeProvider(value: unknown): TranscriptionProvider {
-  return value === 'openai' ? 'openai' : 'gemini';
+  if (value === 'openai' || value === 'web-speech') return value;
+  return 'gemini';
 }
 
 function normalizeMode(value: unknown): TranscriptionMode {

@@ -14,7 +14,7 @@ Every surface exposes exactly three WebMCP roles through `document.modelContext`
 
 An adopting site may replace all three names, titles, and descriptions. If a site embeds `hear-my-site` while Hear My Browser is installed, the native site owns its configured tool set and the extension yields its registration. The page UI, manual API, and agents such as Codex therefore continue to operate one session.
 
-The shared core supports Gemini 3.5 Transcribe Live and OpenAI GPT-Live-Transcribe. It sends each provider its required PCM format and transport while manual API calls, UI actions, and WebMCP executors all operate the same session, state machine, retained transcript, and cursor store.
+The shared core supports Gemini 3.5 Transcribe Live, OpenAI GPT-Live-Transcribe, and Chrome Web Speech. It sends Gemini and OpenAI their required PCM transports or gives Chrome Web Speech one mixed `MediaStreamTrack`; manual API calls, UI actions, and WebMCP executors all operate the same session, state machine, retained transcript, and cursor store.
 
 ## Workspace
 
@@ -64,7 +64,7 @@ const hear = await createHearMySite({
 hear.addAudioSource(existingMeetingStream);
 ```
 
-The adopting site owns its controls and visual design. It can call `hear.start()`, `hear.getTranscript()`, and `hear.stop()` directly while Codex or another WebMCP-capable agent uses the matching tools. Direct Gemini and OpenAI browser API keys are supported, credentials stay in page memory, and sites may alternatively pass ephemeral tokens or an async credential provider.
+The adopting site owns its controls and visual design. It can call `hear.start()`, `hear.getTranscript()`, and `hear.stop()` directly while Codex or another WebMCP-capable agent uses the matching tools. Direct Gemini and OpenAI browser API keys are supported, credentials stay in page memory, and sites may alternatively pass ephemeral tokens or an async credential provider. Chrome Web Speech requires no provider credential.
 
 See [the package guide](./packages/hear-my-site/README.md) for the complete API and ownership contract.
 
@@ -99,7 +99,7 @@ Then:
 2. Open `chrome://extensions`, enable **Developer mode**, and choose **Load unpacked**.
 3. Select `apps/extension/.output/chrome-mv3`.
 4. Open an HTTPS page containing audio and click the Hear My Browser toolbar icon.
-5. Select Gemini or OpenAI, enter that provider's API key, and choose **Save & start**.
+5. Select Chrome Web Speech and choose **Save & start**, or select Gemini/OpenAI and enter that provider's API key first.
 
 Chrome requires the toolbar action as a real user gesture before `tabCapture` can begin. Until that happens, a start call from Codex or another agent returns a specific capture/gesture error. The popup can close after starting; the offscreen document keeps the shared transcription session alive.
 
@@ -114,7 +114,7 @@ In the meeting demo, begin `follow_meeting` with `afterSegmentId: 0`, retain the
 ## Privacy and limitations
 
 - The package never persists credentials. The demo keeps its long-lived Gemini key in a Worker secret and gives the page only constrained, short-lived tokens; `join_meeting` has no credential field. The extension intentionally stores its local user’s key in `chrome.storage.local`.
-- Raw audio is not recorded. Each client sends its mixed audio directly to the explicitly selected transcription service.
+- Raw audio is not recorded. Gemini and OpenAI receive mixed audio directly; Chrome Web Speech receives a mixed browser track and Chrome may process it locally or remotely.
 - The demo Worker does not receive media or transcripts. Its token endpoint sends the server key only to Gemini’s provisioning API and never returns it to the browser.
 - This integration does not provide speaker diarization, so the product never fabricates speaker labels.
 - Borrowed website tracks continue after transcription stops. Extension tab-capture tracks are package-owned and are stopped.
@@ -129,6 +129,7 @@ See [PRIVACY.md](./PRIVACY.md) for the full data-flow statement.
 - [OpenAI GPT-Live-Transcribe](https://developers.openai.com/api/docs/models/gpt-live-transcribe)
 - [OpenAI Realtime transcription](https://developers.openai.com/api/docs/guides/realtime-transcription)
 - [OpenAI Realtime WebRTC](https://developers.openai.com/api/docs/guides/realtime-webrtc)
+- [Web Speech API](https://webaudio.github.io/web-speech-api/)
 - [Chrome WebMCP imperative API](https://developer.chrome.com/docs/ai/webmcp/imperative-api)
 - [Cloudflare Durable Object WebSockets](https://developers.cloudflare.com/durable-objects/best-practices/websockets/)
 

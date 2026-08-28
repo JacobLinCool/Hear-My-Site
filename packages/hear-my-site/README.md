@@ -1,6 +1,6 @@
 # hear-my-site
 
-Headless, framework-agnostic live browser audio transcription for agents such as Codex through WebMCP. The package mixes browser audio tracks locally, streams mono PCM16 audio to either Gemini 3.5 Transcribe Live or OpenAI GPT-Live-Transcribe, and registers exactly three adopter-named tool roles on `document.modelContext`.
+Headless, framework-agnostic live browser audio transcription for agents such as Codex through WebMCP. The package mixes browser audio tracks locally, sends the selected provider either mono PCM16 or one mixed `MediaStreamTrack`, and registers exactly three adopter-named tool roles on `document.modelContext`. Providers are Gemini 3.5 Transcribe Live, OpenAI GPT-Live-Transcribe, and Chrome Web Speech.
 
 The package is browser-only ESM and requires Chrome 150+ with the current WebMCP imperative API. It has no components, CSS, framework hooks, WebMCP polyfill, deprecated alias, or no-WebMCP mode.
 
@@ -74,7 +74,15 @@ Stopping retains the completed transcript for later reads. Starting again create
 
 ## Credentials
 
-Both Gemini and OpenAI accept a directly supplied browser API key or an ephemeral token. Select the provider in the transcription options; the package never silently switches providers.
+Gemini and OpenAI accept a directly supplied browser API key or an ephemeral token. Chrome Web Speech requires no credential:
+
+```ts
+const hear = await createHearMySite({ options: { provider: 'web-speech' } });
+hear.addAudioSource(existingMeetingStream);
+await hear.start();
+```
+
+Select the provider in the transcription options; the package never silently switches providers.
 
 ```ts
 const hear = await createHearMySite({
@@ -102,7 +110,7 @@ const hear = await createHearMySite({
 });
 ```
 
-The provider is called for the initial connection and again during the automatic nine-minute connection rotation. The package does not write credentials to storage or include their values in surfaced errors.
+For Gemini and OpenAI, the credential provider is called for the initial connection and again during automatic nine-minute connection rotation. The package does not write credentials to storage or include their values in surfaced errors.
 
 ## Audio ownership and mixing
 
@@ -110,7 +118,7 @@ The provider is called for the initial connection and again during the automatic
 
 Sources are borrowed by default. Borrowed WebRTC tracks remain live after `stop()` and can continue powering the meeting. Set `owned: true` only when the package should stop and remove the track on stop, as the Hear My Browser extension does for its tab-capture stream.
 
-Each source accepts a gain from `0` to `4`. Duplicate IDs, invalid gains, and inputs without a live audio track fail explicitly. Gemini connections receive 16 kHz PCM16 in 100 ms chunks; OpenAI connections receive 24 kHz PCM16 through WebRTC. The mixer selects the required format when the session starts.
+Each source accepts a gain from `0` to `4`. Duplicate IDs, invalid gains, and inputs without a live audio track fail explicitly. Gemini receives 16 kHz PCM16 in 100 ms chunks, OpenAI receives 24 kHz PCM16 through WebRTC, and Chrome Web Speech receives one mixed `MediaStreamTrack`. Optional Web Speech language, punctuation, and vocabulary hints are applied when supported and otherwise ignored.
 
 The package ships its AudioWorklet as a separate same-origin JavaScript asset instead of a `data:` URL, so applications can keep a strict `script-src 'self'` Content Security Policy.
 
@@ -162,7 +170,7 @@ When Hear My Browser is also installed, the native site registration owns the pa
 
 ## Security boundary
 
-Raw audio and credentials travel directly between the adopting page and the explicitly selected transcription provider. Direct browser API keys and ephemeral tokens are both supported. This package has no analytics, telemetry, remote logging, persistence, signaling, or developer-operated service. A website that issues ephemeral tokens is responsible for authenticating its own token endpoint and minting appropriately constrained tokens.
+Raw audio travels directly from the adopting page to the explicitly selected transcription provider. Gemini and OpenAI accept direct browser API keys or ephemeral tokens; Chrome Web Speech requires no credential and Chrome determines whether recognition is local or remote. This package has no analytics, telemetry, remote logging, persistence, signaling, or developer-operated service. A website that issues ephemeral tokens is responsible for authenticating its own token endpoint and minting appropriately constrained tokens.
 
 ## License
 

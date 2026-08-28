@@ -12,6 +12,7 @@ import {
   type TranscriptQuery,
   type TranscriptQueryResult,
   type TranscriptState,
+  type TranscriptionProvider,
 } from '../src/contracts';
 import {
   SETTINGS_STORAGE_KEY,
@@ -101,10 +102,13 @@ async function startTranscription(args: {
   if (options.provider !== settings.provider) {
     throw new SettingsValidationError(
       'PROVIDER_CREDENTIAL_MISMATCH',
-      `Open the Hear My Browser popup and configure ${options.provider === 'gemini' ? 'Gemini' : 'OpenAI'} before starting.`,
+      `Open the Hear My Browser popup and configure ${providerName(options.provider)} before starting.`,
     );
   }
-  const credential = validateCredential(options.provider, settings.apiKey);
+  const credential =
+    options.provider === 'web-speech'
+      ? undefined
+      : validateCredential(options.provider, settings.apiKey);
   let streamId = args.streamId;
 
   if (!streamId) {
@@ -126,7 +130,7 @@ async function startTranscription(args: {
     command: 'start',
     payload: {
       streamId,
-      credential,
+      ...(credential ? { credential } : {}),
       tabId: args.tabId,
       tabTitle: tab.title ?? null,
       options,
@@ -137,6 +141,11 @@ async function startTranscription(args: {
   if (result.data) await persistAndBroadcastState(result.data);
   if (!result.ok) await closeOffscreenDocument();
   return result;
+}
+
+function providerName(provider: TranscriptionProvider): string {
+  if (provider === 'gemini') return 'Gemini';
+  return provider === 'openai' ? 'OpenAI' : 'Chrome Web Speech';
 }
 
 async function getTranscript(
