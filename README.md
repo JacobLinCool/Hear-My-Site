@@ -3,7 +3,7 @@
 This repository turns live browser audio into incremental context for agents such as Codex. One shared TypeScript core powers two integrations:
 
 - **`hear-my-site`** — a public, headless browser package for sites that already own the audio and UI.
-- **Hear My Browser** — a WXT Chrome extension that adapts tab capture to that same core.
+- **[Hear My Browser](https://chromewebstore.google.com/detail/hear-my-browser/aanhmjmfefaomijadiheidcplbceoahk)** — a published Chrome extension that adapts tab capture to that same core.
 - **Meeting demo** — a five-person WebRTC site that demonstrates direct adoption on Cloudflare Workers and Durable Objects.
 
 Every surface exposes exactly three WebMCP roles through `document.modelContext`. Hear My Browser uses the default transcription names:
@@ -87,7 +87,11 @@ pnpm --filter @hear-my-site/meeting-demo build
 pnpm deploy:dry-run
 ```
 
-## Install the extension locally
+## Install the extension
+
+[Install Hear My Browser from the Chrome Web Store](https://chromewebstore.google.com/detail/hear-my-browser/aanhmjmfefaomijadiheidcplbceoahk).
+
+To build and load the extension locally for development:
 
 ```bash
 pnpm --filter @hear-my-site/extension build
